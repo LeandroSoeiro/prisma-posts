@@ -1,0 +1,27 @@
+name: Publicar no Instagram
+on:
+  schedule:
+    - cron: '0 11 * * 2'   # terça, 8h de Brasília
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'publicar ou teste'
+        default: 'teste'
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Publicar
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: node scripts/publicar.mjs ${{ github.event.inputs.modo == 'teste' && '--teste' || '' }}
+      - name: Registrar status
+        run: |
+          git config user.name "prisma-bot"; git config user.email "actions@github.com"
+          git add posts && git commit -m "Post publicado" || echo "nada a registrar"
+          git push
