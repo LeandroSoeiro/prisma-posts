@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const TOKEN = process.env.IG_ACCESS_TOKEN;
 let API = 'https://graph.facebook.com/v23.0';
-let IG_USER_ID = process.env.IG_USER_ID || '17841480198142685'; // @prismagovernanca
+let IG_USER_ID = process.env.IG_USER_ID || '17841480198142885'; // @prismagovernanca
 const REPO_RAW = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/main`;
 if (!TOKEN) { console.error('IG_ACCESS_TOKEN ausente'); process.exit(1); }
 
