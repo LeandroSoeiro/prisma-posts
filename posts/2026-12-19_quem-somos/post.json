@@ -1,6 +1,6 @@
 {
   "data": "2026-12-19",
-  "status": "agendado",
+  "status": "publicado",
   "tema": "Quem Somos (institucional)",
   "imagens": [
     "slide-01.png",
@@ -11,5 +11,7 @@
     "slide-06.png",
     "slide-07.png",
     "slide-08.png"
-  ]
+  ],
+  "publicado_em": "2026-12-19T16:37:38.914Z",
+  "link": "https://www.instagram.com/p/DhIxiV5FMAX/"
 }
