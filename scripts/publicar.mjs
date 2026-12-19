@@ -47,6 +47,19 @@ if (!conta) {
     const direto = await tentar('me?fields=instagram_business_account', () => call('GET', `${API}/me`, { fields: 'instagram_business_account{id,username}' }));
     if (direto?.instagram_business_account) { IG_USER_ID = direto.instagram_business_account.id; conta = direto.instagram_business_account.username; }
   }
+  const BIZ = process.env.META_BUSINESS_ID || '104742437231745'; // Guru Site Agência Digital
+  for (const edge of ['instagram_accounts', 'owned_instagram_accounts', 'client_instagram_accounts', 'instagram_business_accounts']) {
+    if (conta) break;
+    const r = await tentar(`business/${edge}`, () => call('GET', `${API}/${BIZ}/${edge}`, { fields: 'id,username' }));
+    for (const a of r?.data || []) { console.log(`  ${edge}: @${a.username} ${a.id}`); if (a.username === 'prismagovernanca') { IG_USER_ID = a.id; conta = a.username; } }
+  }
+  if (!conta) {
+    const asg = await tentar('me/assigned_pages', () => call('GET', `${API}/me/assigned_pages`, { fields: 'name,instagram_business_account{id,username}' }));
+    for (const pg of asg?.data || []) { console.log(`  assigned ${pg.name} -> ${pg.instagram_business_account?.username || '-'}`); const a = pg.instagram_business_account; if (a?.username === 'prismagovernanca') { IG_USER_ID = a.id; conta = a.username; } }
+    const perm = await tentar('me/permissions', () => call('GET', `${API}/me/permissions`));
+    console.log('  permissões: ' + (perm?.data || []).filter((x) => x.status === 'granted').map((x) => x.permission).join(', '));
+    console.log(`  me/accounts retornou ${0} páginas`.replace('0', String((await call('GET', `${API}/me/accounts`)).data.length)));
+  }
   if (!conta && IG_USER_ID) { const c = await tentar(`id ${IG_USER_ID}`, () => call('GET', `${API}/${IG_USER_ID}`, { fields: 'username' })); conta = c?.username; }
 }
 if (!conta) { console.error('Não encontrei a conta Instagram com este token.'); process.exit(1); }
