@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const TOKEN = process.env.IG_ACCESS_TOKEN;
-const API = 'https://graph.instagram.com';
+// Token do tipo usuário do sistema (login unificado) -> Graph API do Facebook com o ID da conta Instagram.
+const API = 'https://graph.facebook.com/v23.0';
+const IG_USER_ID = process.env.IG_USER_ID || '17841480198142685'; // @prismagovernanca
 const REPO_RAW = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/main`;
 if (!TOKEN) { console.error('IG_ACCESS_TOKEN ausente'); process.exit(1); }
 
@@ -31,8 +33,9 @@ async function esperarPronto(id) {
   throw new Error(`container ${id} não ficou pronto`);
 }
 
-const me = await call('GET', `${API}/me`, { fields: 'user_id,username' });
-console.log(`Conta: @${me.username} (${me.user_id})`);
+const conta = await call('GET', `${API}/${IG_USER_ID}`, { fields: 'username' });
+console.log(`Conta: @${conta.username} (${IG_USER_ID})`);
+const me = { user_id: IG_USER_ID };
 if (process.argv.includes('--teste')) process.exit(0);
 
 const hoje = new Date().toISOString().slice(0, 10);
