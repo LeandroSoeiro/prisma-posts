@@ -5,9 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const TOKEN = process.env.IG_ACCESS_TOKEN;
-// Token do tipo usuário do sistema (login unificado) -> Graph API do Facebook com o ID da conta Instagram.
-const API = 'https://graph.facebook.com/v23.0';
-const IG_USER_ID = process.env.IG_USER_ID || '17841480198142685'; // @prismagovernanca
+let API = 'https://graph.facebook.com/v23.0';
+let IG_USER_ID = process.env.IG_USER_ID || '';
 const REPO_RAW = `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY}/main`;
 if (!TOKEN) { console.error('IG_ACCESS_TOKEN ausente'); process.exit(1); }
 
@@ -33,8 +32,25 @@ async function esperarPronto(id) {
   throw new Error(`container ${id} não ficou pronto`);
 }
 
-const conta = await call('GET', `${API}/${IG_USER_ID}`, { fields: 'username' });
-console.log(`Conta: @${conta.username} (${IG_USER_ID})`);
+// Descobre o endereço da API e o ID da conta Instagram a partir do próprio token.
+async function tentar(desc, fn) { try { const r = await fn(); console.log(`ok   ${desc}`); return r; } catch (e) { console.log(`falha ${desc}: ${e.message.split(':').slice(-1)[0].trim()}`); return null; } }
+let conta = null;
+const ig = await tentar('graph.instagram.com/me', () => call('GET', 'https://graph.instagram.com/me', { fields: 'user_id,username' }));
+if (ig) { API = 'https://graph.instagram.com'; IG_USER_ID = ig.user_id; conta = ig.username; }
+if (!conta) {
+  const fb = await tentar('graph.facebook.com/me', () => call('GET', `${API}/me`, { fields: 'id,name' }));
+  const pags = await tentar('me/accounts', () => call('GET', `${API}/me/accounts`, { fields: 'name,instagram_business_account{id,username}' }));
+  for (const pg of pags?.data || []) if (pg.instagram_business_account) console.log(`  página ${pg.name} -> @${pg.instagram_business_account.username} ${pg.instagram_business_account.id}`);
+  const achada = (pags?.data || []).map((pg) => pg.instagram_business_account).find((a) => a && a.username === 'prismagovernanca');
+  if (achada) { IG_USER_ID = achada.id; conta = achada.username; }
+  if (!conta && fb) {
+    const direto = await tentar('me?fields=instagram_business_account', () => call('GET', `${API}/me`, { fields: 'instagram_business_account{id,username}' }));
+    if (direto?.instagram_business_account) { IG_USER_ID = direto.instagram_business_account.id; conta = direto.instagram_business_account.username; }
+  }
+  if (!conta && IG_USER_ID) { const c = await tentar(`id ${IG_USER_ID}`, () => call('GET', `${API}/${IG_USER_ID}`, { fields: 'username' })); conta = c?.username; }
+}
+if (!conta) { console.error('Não encontrei a conta Instagram com este token.'); process.exit(1); }
+console.log(`Conta: @${conta} (${IG_USER_ID}) via ${API}`);
 const me = { user_id: IG_USER_ID };
 if (process.argv.includes('--teste')) process.exit(0);
 
