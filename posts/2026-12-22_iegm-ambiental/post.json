@@ -1,6 +1,6 @@
 {
   "data": "2026-12-22",
-  "status": "agendado",
+  "status": "publicado",
   "tema": "IEGM Ambiental",
   "imagens": [
     "slide-01.png",
@@ -11,5 +11,7 @@
     "slide-06.png",
     "slide-07.png",
     "slide-08.png"
-  ]
+  ],
+  "publicado_em": "2026-12-22T17:55:24.586Z",
+  "link": "https://www.instagram.com/p/DhQoz-hDfGq/"
 }
